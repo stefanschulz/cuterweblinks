@@ -157,6 +157,30 @@ directories then apply immediately, no rebuild/reinstall needed. Re-run
 `extension:install` only when `mod_cuterweblinks.xml` or the language files
 change (new/changed form fields, new language keys).
 
+## Updating Joomla and the extensions in place
+
+The Joomla code lives in the `joomla-data` volume, not in the image, so the persistent
+instance can follow new releases without a rebuild (this is how a release without an
+official Docker image yet - e.g. a new minor - is picked up). `JOOMLA_TAG` only matters
+for the first boot; after an in-place core update it no longer describes what runs.
+
+```bash
+export MSYS_NO_PATHCONV=1
+W="docker exec -w /var/www/html cuterweblinks_dev_web php cli/joomla.php"
+$W core:update:check          # Joomla core
+$W core:update --no-interaction
+$W update:extensions:check    # lists extension updates; install them with extension:install
+                              # (pinned com_weblinks: see WEBLINKS_VERSION in setup.sh)
+
+# REQUIRED afterwards: docker exec runs as root, so the update leaves root-owned files that
+# Apache (www-data) cannot write - the admin then dies with HTTP 500 (language cache
+# "Permission denied", memory exhausted). Same fix the image entrypoint applies at first boot:
+docker exec cuterweblinks_dev_web sh -c 'chown -R www-data:www-data /var/www/html && rm -rf /var/www/html/administrator/cache/* /var/www/html/cache/*'
+```
+
+Then re-run `.docker/test.sh`. CI keeps testing against the image tag in
+`.github/workflows/ci.yml`.
+
 ## Reset
 
 ```bash
