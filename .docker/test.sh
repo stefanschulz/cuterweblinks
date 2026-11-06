@@ -12,7 +12,7 @@
 #   .docker/test.sh                              # everything
 #   .docker/test.sh --testsuite Unit             # only the unit tests
 #   .docker/test.sh --filter OrderBy             # any PHPUnit argument is passed through
-#   CONTAINER=cuterweblinks62_dev_web .docker/test.sh   # against the Joomla 6.2 stack (joomla62/)
+#   CONTAINER=<web container> .docker/test.sh    # against another stack (repo mounted at /repo there too)
 set -euo pipefail
 cd "$(dirname "$0")"
 

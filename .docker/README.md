@@ -139,7 +139,7 @@ composer run test                      # Unit only, on the host, no Docker
 The Integration suite needs the stack from this README **with `com_weblinks` installed and
 the seed imported** (it finds rows by title, so a fresh import is always a safe reset). It
 does not need `mod_cuterweblinks` installed - it loads the classes straight from the
-working tree. Against another stack (e.g. `joomla62/`) set `CONTAINER=<web container>` and
+working tree. Against another stack (e.g. a second instance, see below) set `CONTAINER=<web container>` and
 mount the repo at `/repo` there too.
 
 If you changed the compose file, `docker compose --project-directory .docker up -d`

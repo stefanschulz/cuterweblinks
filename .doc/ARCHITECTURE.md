@@ -134,7 +134,7 @@ Field labels/descriptions live in `language/*/mod_cuterweblinks.ini` — every `
 | Command | What it runs |
 |---|---|
 | `composer run test` | Unit suite on the host: `CuterWeblinksHelper::trimDescription()` — pure PHP, no Joomla, no Docker. |
-| `.docker/test.sh` | Unit + Integration inside the `.docker/` Joomla container. PHPUnit arguments are passed through (`--testsuite Unit`, `--filter OrderBy`); `CONTAINER=cuterweblinks62_dev_web` targets the optional Joomla 6.2 stack. |
+| `.docker/test.sh` | Unit + Integration inside the `.docker/` Joomla container. PHPUnit arguments are passed through (`--testsuite Unit`, `--filter OrderBy`); `CONTAINER=<web container>` targets another stack, e.g. a second instance (see `.docker/README.md`). |
 
 The **Integration** suite (`tests/Integration/LinksTest.php`) calls `getLinks()` against the real database — deliberately no DB mock: what has to be right is the SQL (access levels, state/published, language, ordering, category filter), and a mock would only assert that the query looks the way it was written. It expects the seed fixture of `.docker/seed/weblinks-seed.sql` and finds rows by *title*, not id; re-run `.docker/import-seed.sh` if the data was changed by hand. Only two things are stubbed: the application (visitor view levels, site language) and the site router (`Route::_()` would need a running `SiteApplication`; the test checks the internal URL handed to it). One test temporarily renames the `#__weblinks` table to prove the `\RuntimeException` guard, and renames it back in a `finally`.
 
