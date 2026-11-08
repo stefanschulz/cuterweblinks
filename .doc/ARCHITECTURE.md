@@ -2,8 +2,8 @@
 
 Primary technical reference for developers and AI agents working on this codebase.
 
-**Version**: 1.6.1
-**Last Updated**: October 2026
+**Version**: 1.6.2
+**Last Updated**: November 2026
 
 ---
 
@@ -101,7 +101,7 @@ All params live in one `basic` fieldset plus a standard `advanced` fieldset (lay
 | `description_trim` | number (`showon="description:1"`) | `0` | `getLinks()` postprocessing — plain-text truncation, see below |
 | `category` | radio | `0` | same |
 | `hits` | radio | `0` | same |
-| `target` | radio (0/1) | `0` | `tmpl/default.php` — `_top` vs `_blank` |
+| `target` | radio (0/1) | `0` | `tmpl/default.php` — `_top` vs `_blank`; `_blank` links also get `rel="noopener noreferrer"` (since 1.6.2), same-window links get no `rel` |
 | `languages` | radio | `0` | `getLinks()` — language filter |
 | `prologue` / `epilogue` | editor (safehtml) | — | `tmpl/default.php` |
 

@@ -4,16 +4,17 @@ For full commit-level history use `git log`; this file summarizes what changed a
 
 ---
 
-## Unreleased
+## 1.6.2 (November 2026)
 
-No change in behaviour; nothing here is a release by itself, the refactor ships with the next one.
+Patch release — two small fixes; the rest of this section is test/CI infrastructure that does not ship in the zip.
 
-- **Tests**: PHPUnit suites added (`tests/Unit`, `tests/Integration`, `composer.json`, `phpunit.xml.dist`, `.docker/test.sh`). The integration suite checks `getLinks()` against the real database of the `.docker/` stack: access levels, state/published, language, ordering, category filter, count, field selection, image URL, `description_trim`, and the broken-table guard.
+- **Fix (hardening)**: links with the "open in new window" option (`target="_blank"`) now carry `rel="noopener noreferrer"`. Modern browsers imply `noopener` for `_blank`, but older ones do not, and `noreferrer` also keeps the referrer from the target site. Same-window links get no `rel` (it would only discard the referrer for nothing).
+- **Fix**: `description_trim` no longer drops a word that ends exactly at the limit (`alpha beta gamma` at 10 → `alpha beta…`, was `alpha…`). The cut used to look for the last space *inside* the first N characters; it now checks whether the next character is a space first. A first word longer than the limit is still cut hard.
+- **Tests**: PHPUnit suites added (`tests/Unit`, `tests/Integration`, `composer.json`, `phpunit.xml.dist`, `.docker/test.sh`). The integration suite checks `getLinks()` against the real database of the `.docker/` stack: access levels, state/published, language, ordering, category filter, count, field selection, image URL, `description_trim`, and the broken-table guard; `TemplateTest` renders `tmpl/default.php` (link `target`/`rel`).
 - **Refactor**: the `description_trim` logic moved unchanged from the `getLinks()` loop into `CuterWeblinksHelper::trimDescription()` so it can be unit-tested without Joomla.
 - **Build**: `build.xml` now also keeps `vendor/`, `tests/`, `composer.json`, `composer.lock` and `phpunit.xml.dist` out of the release zip (verified: the zip content is unchanged).
 - **Seed**: `.docker/seed/weblinks-seed.sql` gained an unpublished link and a link in an unpublished category (now 4 categories, 9 links), because the state/published filters were not covered by any fixture row.
 - **CI**: GitHub Actions workflow (`unit`, `package`, `integration` jobs, see ARCHITECTURE.md "Testing") and `.docker/setup.sh`, which provisions the Docker stack from scratch (pinned `com_weblinks`, seed) for CI and for local use.
-- **Known quirk (pinned by a test, not changed)**: `description_trim` drops a word that ends exactly at the limit (`alpha beta gamma` at 10 → `alpha…`), since it cuts at the last space *inside* the first N characters.
 
 ## 1.6.1 (October 2026)
 

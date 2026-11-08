@@ -138,7 +138,8 @@ class CuterWeblinksHelper
      * Block-level tags become a space first, otherwise strip_tags() glues adjacent paragraphs
      * together ("...end.</p><p>Next" -> "...end.Next"); inline tags (b, a, ...) are removed
      * without one so words stay whole. If the text is longer than the limit it is cut at the
-     * last whole word within it and an ellipsis is appended; shorter text gets none.
+     * last whole word that fits (a word ending exactly at the limit still fits) and an ellipsis is
+     * appended; text that fits gets none. A first word longer than the limit is cut hard.
      *
      * @param string $html  The raw description (HTML).
      * @param int    $limit The maximum number of characters before the ellipsis, must be positive.
@@ -155,9 +156,13 @@ class CuterWeblinksHelper
             return $plain;
         }
         $cut = mb_substr($plain, 0, $limit);
-        $lastSpace = mb_strrpos($cut, ' ');
-        if ($lastSpace !== false) {
-            $cut = mb_substr($cut, 0, $lastSpace);
+        // The cut is already clean if the next character is a space: the last word ends exactly at the limit.
+        // Otherwise it sits inside a word, so fall back to the last space before it.
+        if (mb_substr($plain, $limit, 1) !== ' ') {
+            $lastSpace = mb_strrpos($cut, ' ');
+            if ($lastSpace !== false) {
+                $cut = mb_substr($cut, 0, $lastSpace);
+            }
         }
         return rtrim($cut) . '…';
     }

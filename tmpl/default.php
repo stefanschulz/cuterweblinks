@@ -31,6 +31,8 @@ endif; // prologue
     <?php
     $usingGrid = $params->get('image', false) ? ' class="using-grid"' : '';
     $target = $params->get('target', 0) == 1 ? '_blank' : '_top';
+    // only for links that leave in a new window: noreferrer would just drop the referrer on same-window links
+    $rel = $target === '_blank' ? ' rel="noopener noreferrer"' : '';
     foreach ($links as $link) :
         $id = $link->id;
         $title = $link->title;
@@ -41,7 +43,7 @@ endif; // prologue
         $imageUrl = $link->imageUrl;
         ?>
         <li<?php echo $usingGrid; ?>>
-            <a class="cuterweblink" href="<?php echo $reference; ?>" target="<?php echo $target; ?>">
+            <a class="cuterweblink" href="<?php echo $reference; ?>" target="<?php echo $target; ?>"<?php echo $rel; ?>>
                 <?php if (!empty($imageUrl)) : ?>
                     <div class="image" style="background-image: url(<?php echo $imageUrl; ?>)"></div>
                 <?php endif; ?>

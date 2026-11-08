@@ -41,15 +41,17 @@ class TrimDescriptionTest extends TestCase
             'empty input stays empty'             => ['', 10, ''],
             'only tags stays empty'               => ['<p> </p><br>', 10, ''],
             'cut at the last whole word'          => ['alpha beta gamma delta', 12, 'alpha beta…'],
-            // Pinned, not endorsed: the cut looks for the last space *inside* the first N characters, so a
-            // word that ends exactly at the limit is dropped too ("alpha beta" is 10 chars, yet becomes "alpha").
-            // That is what the spec asks for (never cut mid-word); changing it to keep such a word is a
-            // deliberate behaviour change and should change this expectation with it.
-            'word ending exactly at the limit is dropped' => ['alpha beta gamma', 10, 'alpha…'],
+            // A word that ends exactly at the limit still fits and is kept (1.6.2; before, the cut looked for
+            // the last space *inside* the first N characters and dropped it: "alpha beta" became "alpha").
+            'word ending exactly at the limit is kept'    => ['alpha beta gamma', 10, 'alpha beta…'],
+            'one character short of the word: dropped'    => ['alpha beta gamma', 9, 'alpha…'],
+            'one character past the word: still kept'     => ['alpha beta gamma', 11, 'alpha beta…'],
+            'text ends exactly at the limit: no ellipsis' => ['alpha beta', 10, 'alpha beta'],
+            'limit right behind the first word'           => ['alpha beta', 5, 'alpha…'],
             'single long word is cut hard'        => ['abcdefghijkl', 5, 'abcde…'],
             'whitespace is collapsed first'       => ["alpha \n\t  beta", 100, 'alpha beta'],
             // multibyte: limits count characters, not bytes
-            'umlauts count as one character'      => ['äöü äöü äöü', 8, 'äöü äöü…'],
+            'umlauts count as one character'      => ['äöü äöü äöü', 7, 'äöü äöü…'],
             'multibyte text is not cut in half'   => ['Grüße aus Köln am Rhein', 11, 'Grüße aus…'],
         ];
     }
