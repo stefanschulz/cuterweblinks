@@ -7,3 +7,6 @@
 /vendor/
 /.phpunit.cache/
 /.docker/.cache/
+
+# handoff notes between Claude sessions
+.claude/handoff/
