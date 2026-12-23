@@ -24,6 +24,7 @@ This is a small project (one helper class, one template, one XML manifest) — t
 2. **Run the tests before and after every change to `src/`**: `composer install` once, then `.docker/test.sh` (unit + integration, needs the `.docker/` stack running) or `composer run test` (unit tests only, no Docker). The integration suite runs `getLinks()` against the real database of the `.docker/` stack, a standing dev/test instance (official Joomla + MariaDB images, `docker compose --project-directory .docker up -d`) with a seed fixture (`.docker/seed/`) covering access levels, unpublished links/categories, `description_trim`, empty descriptions and language filtering, plus two pre-configured module instances ("Defaults" / "Full Featured") for looking at the rendered result. A bug fix gets a test that fails without it. See "Testing" in ARCHITECTURE.md and `.docker/README.md`.
 3. When a change is bug-fix-only and backward compatible, that's a patch version; a new param/layout/feature is a minor version. Bump `<version>` in `mod_cuterweblinks.xml` accordingly and add an entry to CHANGES.md.
 4. `build.xml`'s `targetplatform` regex must be updated by hand whenever a new Joomla release should be advertised as compatible — nothing does this automatically.
+5. Releases are cut by pushing a tag `v<version>`; CI then publishes zip and `update.xml` as a GitHub release. See "Releasing" in ARCHITECTURE.md.
 
 ---
 

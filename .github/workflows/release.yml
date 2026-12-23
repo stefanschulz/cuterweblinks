@@ -1,0 +1,75 @@
+name: Release
+
+# A tag `v<version>` releases that version: all CI checks run once more, then the zip and update.xml that
+# the `package` job built and checked are attached to a GitHub release. Copying both files to the update
+# server (https://www.the-loom.de/extensions/cuterweblinks/) stays a manual step.
+#
+#   (set <version> in mod_cuterweblinks.xml and add "## <version> (<month> <year>)" to .doc/CHANGES.md)
+#   git commit
+#   git tag v<version>
+#   git push origin main v<version>
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # fail fast, before the test stack is provisioned
+  tag:
+    name: Tag matches manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The tag names the version of the manifest
+        run: |
+          version="$(sed -n 's#.*<version>\(.*\)</version>.*#\1#p' mod_cuterweblinks.xml | head -1)"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but mod_cuterweblinks.xml says $version"
+            exit 1
+          fi
+
+  ci:
+    name: CI
+    needs: tag
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish GitHub release
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## $version " 'index($0, heading) == 1 { found = 1; next } /^## / { found = 0 } found' .doc/CHANGES.md > release-notes.md
+          grep -q '[^[:space:]]' release-notes.md \
+            || { echo "::error::.doc/CHANGES.md has no text for ${version}"; exit 1; }
+
+      - name: Download zip and update.xml
+        uses: actions/download-artifact@v8
+        with:
+          name: mod_cuterweblinks-package
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/cuterweblinks-${version}.zip" dist/update.xml \
+            --title "Cuter Weblinks ${version}" \
+            --notes-file release-notes.md \
+            --verify-tag

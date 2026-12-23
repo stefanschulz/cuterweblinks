@@ -141,17 +141,26 @@ The **Integration** suite (`tests/Integration/LinksTest.php`) calls `getLinks()`
 
 The suite was checked by mutation: removing the access filters, the `ordering` default, the widened `catch`, the block-tag spacing, the language filter, or the state/published filters each make it fail. Keep that property when adding behaviour — write the test, break the code once, see it go red.
 
-**CI** (`.github/workflows/ci.yml`, on push to `main`, pull requests and manual dispatch):
+**CI** (`.github/workflows/ci.yml`, on push to `main`, pull requests, manual dispatch, and from `release.yml`):
 
 | Job | What it does |
 |---|---|
 | `unit` | PHP 8.3 and 8.4: `composer validate --strict`, `php -l` on every file, Unit suite. |
-| `package` | `phing package`, then checks that the manifest version has a section in `.doc/CHANGES.md`, that the key files are in the zip and that no dev files (`vendor/`, `tests/`, `.doc/`, `.docker/`, `composer.*`, `phpunit.xml*`, `build.xml`) leaked into it. |
+| `package` | `phing package`, then checks that the manifest version has a section in `.doc/CHANGES.md`, that the key files are in the zip and that no dev files (`vendor/`, `tests/`, `.doc/`, `.docker/`, `composer.*`, `phpunit.xml*`, `build.xml`) leaked into it, and that `update.xml` names this version, this file and its checksums. Uploads zip + `update.xml` as the artifact `mod_cuterweblinks-package`. |
 | `integration` | After `unit`: `composer install`, `.docker/setup.sh` (stack + pinned `com_weblinks` + seed), `.docker/test.sh` (both suites in the container), logs on failure, teardown. Currently Joomla `6.1-php8.4-apache`; there is no official 6.2 image yet - add the tag to the matrix once Docker Hub has one. |
 
 `.docker/setup.sh` pins the Weblinks package by version *and* SHA-256, so CI only changes when someone changes the pin.
 
 Earlier verification (1.5.1 and before) used disposable one-off Docker stacks; see `CHANGES.md` for what was checked each time.
+
+**Releasing** (`.github/workflows/release.yml`, on a tag `v<version>`):
+
+1. Set `<version>` in `mod_cuterweblinks.xml` and add `## <version> (<month> <year>)` to `CHANGES.md`, commit.
+2. `git tag v<version>`, then `git push origin main v<version>`.
+3. The workflow checks that tag and manifest agree, runs all CI jobs, and publishes a GitHub release with `cuterweblinks-<version>.zip` and `update.xml`, using the `CHANGES.md` section as release notes.
+4. Copy **both files from that release** to `https://www.the-loom.de/extensions/cuterweblinks/` - by hand, the workflow does not touch the update server.
+
+Do not mix a locally built zip with the `update.xml` of the release (or the other way round): two builds of the same sources differ byte-wise, so the checksums would not match and Joomla would report it on update.
 
 ---
 

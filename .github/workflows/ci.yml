@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # release.yml runs all of these checks on a tag and publishes the artifact of the `package` job
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -88,6 +90,40 @@ jobs:
             echo "::error::dev files leaked into the release zip"
             exit 1
           fi
+
+      # What the update server hands to Joomla has to describe exactly the zip next to it
+      - name: Check update.xml against the zip
+        id: release
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's#.*<version>\(.*\)</version>.*#\1#p' mod_cuterweblinks.xml | head -1)"
+          zip=".releases/cuterweblinks-${version}.zip"
+          xml=".releases/update.xml"
+          # shellcheck disable=SC2016  # $argv belongs to PHP, not to the shell
+          php -r 'exit(simplexml_load_file($argv[1]) === false ? 1 : 0);' "$xml"
+          for expected in \
+            "<version>${version}</version>" \
+            "/cuterweblinks-${version}.zip</downloadurl>" \
+            "<sha256>$(sha256sum "$zip" | cut -d' ' -f1)</sha256>" \
+            "<sha384>$(sha384sum "$zip" | cut -d' ' -f1)</sha384>" \
+            "<sha512>$(sha512sum "$zip" | cut -d' ' -f1)</sha512>"; do
+            grep -qF "$expected" "$xml" || { echo "::error::update.xml lacks ${expected}"; exit 1; }
+          done
+          echo "zip=${zip}" >> "$GITHUB_OUTPUT"
+
+      # One download with the two files that go to the update server. They belong together: the
+      # checksums in update.xml are those of this very zip, not of one built elsewhere.
+      - name: Upload zip and update.xml
+        uses: actions/upload-artifact@v7
+        with:
+          name: mod_cuterweblinks-package
+          # the current version only - older zips are tracked in .releases/ and come with the checkout
+          path: |
+            ${{ steps.release.outputs.zip }}
+            .releases/update.xml
+          # .releases/ is a hidden directory, which upload-artifact skips by default
+          include-hidden-files: true
+          if-no-files-found: error
 
   integration:
     name: Integration (Joomla ${{ matrix.joomla }})
