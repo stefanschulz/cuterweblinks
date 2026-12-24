@@ -86,7 +86,7 @@ jobs:
           for required in mod_cuterweblinks.xml mod_cuterweblinks.php src/Helper/CuterWeblinksHelper.php tmpl/default.php; do
             unzip -l "$zip" | grep -q " ${required}$" || { echo "::error::${required} missing from the zip"; exit 1; }
           done
-          if unzip -Z1 "$zip" | grep -E '^(vendor|tests|\.docker|\.doc|\.github)/|^composer\.|^phpunit\.xml|^build\.xml'; then
+          if unzip -Z1 "$zip" | grep -E '^(vendor|tests|\.docker|\.doc|\.github)/|^composer\.|^phpunit\.xml|^build\.xml|^CLAUDE\.md'; then
             echo "::error::dev files leaked into the release zip"
             exit 1
           fi

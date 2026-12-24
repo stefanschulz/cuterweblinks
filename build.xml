@@ -17,6 +17,7 @@
                 <exclude name=".*"/>
                 <exclude name=".*/**"/>
                 <exclude name="build.xml"/>
+                <exclude name="CLAUDE.md"/>
                 <!-- dev tooling and tests: never part of the extension -->
                 <exclude name="vendor/**"/>
                 <exclude name="tests/**"/>
